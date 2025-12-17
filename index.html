@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверяемые безударные гласные буквы</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Comic Neue', cursive, sans-serif;
+            background: linear-gradient(135deg, #f9f7d9 0%, #f0edd1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 750px;
+            background-color: #fff;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            border: 6px solid #ffd166;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 18px;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #9c1d3e;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #ffd166;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: #5a5a5a;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            background-color: #f0f7ff;
+            padding: 12px;
+            border-radius: 12px;
+            border-left: 5px solid #4d96ff;
+        }
+
+        .card {
+            background-color: #fff9c4;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 6px 15px rgba(255, 209, 102, 0.4);
+            margin-bottom: 20px;
+            border: 4px solid #ffd166;
+            position: relative;
+            z-index: 10;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 400px;
+        }
+
+        .instruction {
+            text-align: center;
+            color: #5a5a5a;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .word-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .word {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #9c1d3e;
+            letter-spacing: 6px;
+            line-height: 1.2;
+        }
+
+        .missing-letter {
+            display: inline-block;
+            width: 60px;
+            height: 80px;
+            border-bottom: 5px dashed #9c1d3e;
+            margin: 0 4px;
+            vertical-align: middle;
+        }
+
+        .letter-button {
+            background-color: #fff;
+            border: 4px solid #4d96ff;
+            border-radius: 12px;
+            color: #000;
+            font-size: 2.5rem;
+            font-weight: 900;
+            width: 80px;
+            height: 80px;
+            margin: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 0 #1e5bbf;
+            animation: float 2s infinite ease-in-out;
+        }
+
+        .letter-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 0 #1e5bbf;
+        }
+
+        .letter-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #1e5bbf;
+        }
+
+        .letter-button.wrong {
+            background-color: #ff6b6b;
+            border-color: #c0392b;
+            box-shadow: 0 5px 0 #a93226;
+            animation: shake 0.5s;
+        }
+
+        .letter-button.correct {
+            background-color: #6bcf7f;
+            border-color: #27ae60;
+            box-shadow: 0 5px 0 #1e8449;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .next-button, .restart-button {
+            background-color: #9c1d3e;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 15px 35px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none;
+            box-shadow: 0 5px 0 #6a132b;
+            position: relative;
+            z-index: 10;
+        }
+
+        .next-button:hover, .restart-button:hover {
+            background-color: #b52248;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #6a132b;
+        }
+
+        .next-button:active, .restart-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #6a132b;
+        }
+
+        .counter {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #9c1d3e;
+            margin-bottom: 15px;
+            background-color: #f0f7ff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 3px solid #4d96ff;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hint {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #4d96ff;
+            margin: 15px 0;
+            display: none;
+            position: relative;
+            z-index: 10;
+            background-color: #f0f7ff;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px dashed #4d96ff;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            position: relative;
+            z-index: 10;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-title {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #9c1d3e;
+            text-shadow: 2px 2px 0 #ffd166;
+        }
+
+        .result-feedback {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #333;
+            background-color: #f0f7ff;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 5px solid #4d96ff;
+        }
+
+        .result-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #9c1d3e;
+            margin: 20px 0;
+            background-color: #fff9c4;
+            padding: 18px;
+            border-radius: 12px;
+            border: 3px solid #ffd166;
+        }
+
+        .icon {
+            font-size: 2.2rem;
+            margin: 0 8px;
+            vertical-align: middle;
+        }
+
+        /* Анимации */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes fly {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Адаптивный дизайн */
+        @media (max-width: 1024px) {
+            .game-container {
+                max-width: 90%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .word {
+                font-size: 3.5rem;
+            }
+            
+            .letter-button {
+                width: 70px;
+                height: 70px;
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 18px;
+                border-width: 5px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+                padding: 10px;
+            }
+            
+            .word {
+                font-size: 3rem;
+                letter-spacing: 4px;
+            }
+            
+            .missing-letter {
+                width: 50px;
+                height: 65px;
+            }
+            
+            .letter-button {
+                width: 65px;
+                height: 65px;
+                font-size: 2rem;
+                margin: 6px;
+            }
+            
+            .next-button, .restart-button {
+                font-size: 1.3rem;
+                padding: 14px 28px;
+            }
+            
+            .result-title {
+                font-size: 2.5rem;
+            }
+            
+            .result-feedback {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .game-container {
+                padding: 15px;
+                border-width: 4px;
+                min-height: 500px;
+            }
+            
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+                min-height: 350px;
+            }
+            
+            .word {
+                font-size: 2.5rem;
+                letter-spacing: 3px;
+            }
+            
+            .missing-letter {
+                width: 40px;
+                height: 55px;
+            }
+            
+            .letter-button {
+                width: 55px;
+                height: 55px;
+                font-size: 1.8rem;
+                margin: 5px;
+            }
+            
+            .counter {
+                font-size: 1.2rem;
+                padding: 10px;
+            }
+            
+            .next-button, .restart-button {
+                font-size: 1.2rem;
+                padding: 12px 24px;
+            }
+            
+            .result-title {
+                font-size: 2.2rem;
+            }
+            
+            .result-feedback {
+                font-size: 1.4rem;
+                padding: 15px;
+            }
+            
+            .icon {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .word {
+                font-size: 2rem;
+            }
+            
+            .letter-button {
+                width: 50px;
+                height: 50px;
+                font-size: 1.6rem;
+                margin: 4px;
+            }
+            
+            .buttons-container {
+                margin: 10px 0;
+            }
+        }
+
+        @media (min-height: 800px) and (max-width: 1024px) {
+            .game-container {
+                max-height: 85vh;
+                overflow-y: auto;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 600px) {
+            .game-container {
+                max-width: 95%;
+                padding: 12px;
+            }
+            
+            .card {
+                min-height: 300px;
+                padding: 12px;
+            }
+            
+            .word {
+                font-size: 2.8rem;
+            }
+            
+            .letter-button {
+                width: 55px;
+                height: 55px;
+                font-size: 1.8rem;
+                margin: 4px;
+            }
+            
+            .counter {
+                margin-bottom: 12px;
+                padding: 8px;
+            }
+        }
+
+        /* Улучшение семантики */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .focusable:focus {
+            outline: 3px solid #4d96ff;
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="stars-container" id="starsContainer"></div>
+        
+        <div class="header">
+            <h1><i class="fas fa-book-open icon"></i> Проверяемые безударные гласные буквы <i class="fas fa-pencil-alt icon"></i></h1>
+            <div class="subtitle">
+                Чтобы проверить безударную гласную, надо подобрать родственное слово, в котором эта гласная станет под ударение
+            </div>
+        </div>
+        
+        <div class="counter" id="counter">Верных ответов: <span id="score">0</span> из 50 слов</div>
+        
+        <div class="card">
+            <div class="instruction">Назови проверочное слово и вставь пропущенную букву</div>
+            
+            <div class="word-container">
+                <div class="word" id="wordDisplay"></div>
+            </div>
+            
+            <div class="hint" id="hintMessage">
+                <i class="fas fa-lightbulb icon"></i> Проверочное слово: <span id="hintWord"></span>
+            </div>
+            
+            <div class="buttons-container" id="letterButtons">
+                <!-- Кнопки с буквами будут созданы через JavaScript -->
+            </div>
+            
+            <div class="buttons-container">
+                <button class="next-button" id="nextButton">Следующее слово <i class="fas fa-arrow-right icon"></i></button>
+            </div>
+        </div>
+        
+        <div class="result-screen" id="resultScreen">
+            <h2 class="result-title" id="resultTitle"></h2>
+            <div class="result-feedback" id="resultFeedback"></div>
+            <div class="result-score" id="resultScore"></div>
+            <button class="restart-button" id="restartButton"><i class="fas fa-redo icon"></i> Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные для игры: слова с пропусками, правильные буквы и проверочные слова
+        const words = [
+            { word: "м_сты", correct: "о", hint: "мост" },
+            { word: "стр_ла", correct: "е", hint: "стрелы" },
+            { word: "м_лчать", correct: "о", hint: "молча" },
+            { word: "бр_сать", correct: "о", hint: "бросит" },
+            { word: "зв_рьки", correct: "е", hint: "зверь" },
+            { word: "г_ра", correct: "о", hint: "горка" },
+            { word: "др_зды", correct: "о", hint: "дрозд" },
+            { word: "д_твора", correct: "е", hint: "дети" },
+            { word: "к_ра", correct: "о", hint: "корка" },
+            { word: "д_чурка", correct: "о", hint: "дочь" },
+            { word: "к_злёнок", correct: "о", hint: "козлик" },
+            { word: "м_сной", correct: "я", hint: "мясо" },
+            { word: "ч_сы", correct: "а", hint: "час" },
+            { word: "б_льчата", correct: "е", hint: "белка" },
+            { word: "к_нюшня", correct: "о", hint: "конь" },
+            { word: "ц_ркач", correct: "и", hint: "цирк" },
+            { word: "к_шачий", correct: "о", hint: "кошка" },
+            { word: "с_рить", correct: "о", hint: "сор" },
+            { word: "кр_льчата", correct: "о", hint: "кролик" },
+            { word: "св_стун", correct: "и", hint: "свист" },
+            { word: "В_силий", correct: "а", hint: "Вася" },
+            { word: "с_нева", correct: "и", hint: "синий" },
+            { word: "с_довник", correct: "а", hint: "сад" },
+            { word: "вр_чи", correct: "а", hint: "врач" },
+            { word: "сн_гирь", correct: "е", hint: "снег" },
+            { word: "с_лить", correct: "о", hint: "соль" },
+            { word: "с_стра", correct: "е", hint: "сёстры" },
+            { word: "л_сной", correct: "е", hint: "лес" },
+            { word: "ч_сло", correct: "и", hint: "числа" },
+            { word: "д_ска", correct: "о", hint: "доски" },
+            { word: "цв_тник", correct: "е", hint: "цвет" },
+            { word: "стр_на", correct: "а", hint: "страны" },
+            { word: "с_лач", correct: "и", hint: "сила" },
+            { word: "л_нейка", correct: "и", hint: "линия" },
+            { word: "гр_чи", correct: "а", hint: "грач" },
+            { word: "кр_ты", correct: "о", hint: "крот" },
+            { word: "пл_сать", correct: "я", hint: "пляска" },
+            { word: "п_вец", correct: "е", hint: "пел" },
+            { word: "хр_брец", correct: "а", hint: "храбрый" },
+            { word: "ут_нул", correct: "о", hint: "тонет" },
+            { word: "об_жать", correct: "и", hint: "обида" },
+            { word: "г_лодный", correct: "о", hint: "голод" },
+            { word: "п_тёрка", correct: "я", hint: "пять" },
+            { word: "х_лмы", correct: "о", hint: "холм" },
+            { word: "м_довый", correct: "е", hint: "мёд" },
+            { word: "д_нёк", correct: "е", hint: "день" },
+            { word: "к_за", correct: "о", hint: "козы" },
+            { word: "л_нивая", correct: "е", hint: "лень" },
+            { word: "ст_лбы", correct: "о", hint: "столб" },
+            { word: "пт_нец", correct: "е", hint: "птенчик" }
+        ];
+
+        // Элементы DOM
+        const wordDisplay = document.getElementById('wordDisplay');
+        const letterButtons = document.getElementById('letterButtons');
+        const nextButton = document.getElementById('nextButton');
+        const scoreElement = document.getElementById('score');
+        const counter = document.getElementById('counter');
+        const hintMessage = document.getElementById('hintMessage');
+        const hintWord = document.getElementById('hintWord');
+        const resultScreen = document.getElementById('resultScreen');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultFeedback = document.getElementById('resultFeedback');
+        const resultScore = document.getElementById('resultScore');
+        const restartButton = document.getElementById('restartButton');
+        const gameContainer = document.getElementById('gameContainer');
+        const starsContainer = document.getElementById('starsContainer');
+
+        // Игровые переменные
+        let currentWordIndex = 0;
+        let score = 0;
+        let gameCompleted = false;
+        let hasMadeMistake = false; // Флаг, была ли допущена ошибка в текущем слове
+        const letters = ['А', 'О', 'Е', 'И', 'Я'];
+
+        // Инициализация игры
+        function initGame() {
+            currentWordIndex = 0;
+            score = 0;
+            gameCompleted = false;
+            updateScore();
+            showWord();
+            createLetterButtons();
+            hideResultScreen();
+            nextButton.style.display = 'none';
+            hintMessage.style.display = 'none';
+            hasMadeMistake = false;
+        }
+
+        // Показать текущее слово
+        function showWord() {
+            const currentWord = words[currentWordIndex];
+            const wordParts = currentWord.word.split('_');
+            
+            wordDisplay.innerHTML = `
+                ${wordParts[0]}<span class="missing-letter" id="missingLetter"></span>${wordParts[1]}
+            `;
+        }
+
+        // Создать кнопки с буквами
+        function createLetterButtons() {
+            letterButtons.innerHTML = '';
+            hasMadeMistake = false; // Сбросить флаг ошибки для нового слова
+            
+            // Перемешиваем буквы для разнообразия
+            const shuffledLetters = [...letters].sort(() => Math.random() - 0.5);
+            
+            shuffledLetters.forEach(letter => {
+                const button = document.createElement('button');
+                button.className = 'letter-button focusable';
+                button.textContent = letter;
+                button.dataset.letter = letter.toLowerCase();
+                button.addEventListener('click', () => checkLetter(letter.toLowerCase()));
+                letterButtons.appendChild(button);
+            });
+        }
+
+        // Проверить выбранную букву
+        function checkLetter(selectedLetter) {
+            if (gameCompleted) return;
+            
+            const currentWord = words[currentWordIndex];
+            const letterButtons = document.querySelectorAll('.letter-button');
+            const correctLetter = currentWord.correct;
+            
+            // Находим кнопку с выбранной буквой
+            const selectedButton = Array.from(letterButtons).find(btn => btn.dataset.letter === selectedLetter);
+            
+            if (selectedLetter === correctLetter) {
+                // Правильный ответ
+                selectedButton.classList.add('correct');
+                
+                // Увеличиваем счет только если это первая попытка (не было ошибок)
+                if (!hasMadeMistake) {
+                    score++;
+                    updateScore();
+                }
+                
+                // Вставляем правильную букву в слово
+                const missingLetter = document.getElementById('missingLetter');
+                missingLetter.innerHTML = `<span style="color:#27ae60; font-size:5rem; animation: float 1s;">${correctLetter.toUpperCase()}</span>`;
+                missingLetter.style.borderBottom = 'none';
+                
+                // Показываем проверочное слово
+                hintWord.textContent = currentWord.hint;
+                hintMessage.style.display = 'block';
+                
+                // Скрываем все кнопки с буквами
+                letterButtons.forEach(btn => {
+                    if (btn !== selectedButton) {
+                        btn.style.display = 'none';
+                    }
+                });
+                
+                // Показываем кнопку "Следующее слово"
+                nextButton.style.display = 'inline-block';
+                
+                // Если это последнее слово, завершаем игру
+                if (currentWordIndex === words.length - 1) {
+                    setTimeout(showResults, 1500);
+                }
+            } else {
+                // Неправильный ответ
+                selectedButton.classList.add('wrong');
+                selectedButton.disabled = true;
+                hasMadeMistake = true; // Устанавливаем флаг ошибки
+                
+                // Через секунду сбрасываем состояние кнопки
+                setTimeout(() => {
+                    selectedButton.classList.remove('wrong');
+                    selectedButton.disabled = false;
+                }, 1000);
+            }
+        }
+
+        // Обновить счет
+        function updateScore() {
+            scoreElement.textContent = score;
+        }
+
+        // Перейти к следующему слову
+        function nextWord() {
+            currentWordIndex++;
+            
+            if (currentWordIndex < words.length) {
+                showWord();
+                createLetterButtons();
+                nextButton.style.display = 'none';
+                hintMessage.style.display = 'none';
+            }
+        }
+
+        // Показать результаты
+        function showResults() {
+            gameCompleted = true;
+            
+            // Определяем результат
+            let title = '';
+            let feedback = '';
+            
+            if (score >= 48) {
+                title = 'Отлично! <i class="fas fa-crown icon"></i>';
+                feedback = 'Молодец! Правило знаешь и применяешь!';
+            } else if (score >= 37) {
+                title = 'Хорошо! <i class="fas fa-thumbs-up icon"></i>';
+                feedback = 'Хорошо знаешь правило, но есть над чем поработать!';
+            } else if (score >= 20) {
+                title = 'Надо еще тренироваться! <i class="fas fa-book icon"></i>';
+                feedback = 'Повтори правило и потренируйся еще!';
+            } else {
+                title = 'Не ленись, тренируйся! <i class="fas fa-brain icon"></i>';
+                feedback = 'Не расстраивайся, с практикой у тебя всё получится!';
+            }
+            
+            resultTitle.innerHTML = title;
+            resultFeedback.textContent = feedback;
+            resultScore.textContent = `Работа выполнена на ${score} баллов из 50`;
+            
+            // Показываем экран с результатами
+            document.querySelector('.card').style.display = 'none';
+            counter.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Запускаем анимацию звездочек
+            createStars();
+        }
+
+        // Создать анимацию звездочек
+        function createStars() {
+            starsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = ['★', '☆', '⭐', '🌟', '💫', '✨'][Math.floor(Math.random() * 6)];
+                star.style.color = ['#ffd166', '#ff9e6d', '#9c1d3e', '#4d96ff', '#6bcf7f', '#b19cd9'][Math.floor(Math.random() * 6)];
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.fontSize = `${Math.random() * 20 + 12}px`;
+                
+                // Случайное направление полета
+                const tx = (Math.random() - 0.5) * 250;
+                const ty = (Math.random() - 0.5) * 250;
+                star.style.setProperty('--tx', `${tx}px`);
+                star.style.setProperty('--ty', `${ty}px`);
+                
+                star.style.animation = `fly ${Math.random() * 3 + 2}s forwards ease-out`;
+                star.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Скрыть экран с результатами
+        function hideResultScreen() {
+            document.querySelector('.card').style.display = 'block';
+            counter.style.display = 'block';
+            resultScreen.style.display = 'none';
+        }
+
+        // Обработчики событий
+        nextButton.addEventListener('click', nextWord);
+        restartButton.addEventListener('click', initGame);
+
+        // Инициализация игры при загрузке
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // Добавляем поддержку клавиатуры
+        document.addEventListener('keydown', (event) => {
+            if (gameCompleted) return;
+            
+            const key = event.key.toLowerCase();
+            if (['а', 'о', 'е', 'и', 'я'].includes(key)) {
+                checkLetter(key);
+            } else if (event.key === 'Enter' && nextButton.style.display === 'inline-block') {
+                nextWord();
+            }
+        });
+    </script>
+</body>
+</html>
